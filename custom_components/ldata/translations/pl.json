@@ -158,6 +158,11 @@
                     "description": "Dowolne urządzenie należące do rozdzielnicy WHEM – rozdzielnica, wyłącznik lub przekładnik prądowy (CT). Zresetowane zostaną wszystkie sensory energii rozdzielnicy, do której ono należy."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

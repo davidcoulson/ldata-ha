@@ -158,6 +158,11 @@
                     "description": "Any device belonging to the WHEM panel — the panel, a breaker, or a CT. All energy sensors for the resolved panel will be reset."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

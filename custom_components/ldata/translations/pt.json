@@ -158,6 +158,11 @@
                     "description": "Qualquer dispositivo pertencente ao quadro WHEM — o quadro, um disjuntor ou um CT. Todos os sensores de energia do quadro identificado serão repostos."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

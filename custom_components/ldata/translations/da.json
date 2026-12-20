@@ -158,6 +158,11 @@
                     "description": "En hvilken som helst enhed, der hører til WHEM-eltavlen – eltavlen, en automatsikring eller en CT. Alle energisensorer for den eltavle, enheden hører til, nulstilles."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

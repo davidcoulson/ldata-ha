@@ -158,6 +158,11 @@
                     "description": "Een willekeurig apparaat dat bij de groepenkast met WHEM hoort – de groepenkast, een automaat of een CT. Alle energiesensoren van de bijbehorende groepenkast worden gereset."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

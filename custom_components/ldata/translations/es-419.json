@@ -158,6 +158,11 @@
                     "description": "Cualquier dispositivo que pertenezca al centro de carga WHEM: el centro de carga, un interruptor o un CT. Se restablecerán todos los sensores de energía del centro de carga correspondiente."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

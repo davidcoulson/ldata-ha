@@ -158,6 +158,11 @@
                     "description": "Будь-який пристрій, що належить до щита WHEM: сам щит, автомат або CT. Буде скинуто всі датчики енергії знайденого щита."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

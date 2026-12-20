@@ -158,6 +158,11 @@
                     "description": "N'importe quel appareil appartenant au panneau WHEM : le panneau, un disjoncteur ou un CT. Tous les capteurs d'énergie du panneau ainsi identifié seront réinitialisés."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

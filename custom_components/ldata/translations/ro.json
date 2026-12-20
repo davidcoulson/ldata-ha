@@ -158,6 +158,11 @@
                     "description": "Orice dispozitiv care aparține tabloului WHEM — tabloul, un disjunctor sau un CT. Toți senzorii de energie ai tabloului identificat vor fi resetați."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

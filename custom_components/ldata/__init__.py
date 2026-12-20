@@ -25,6 +25,7 @@ from homeassistant.helpers.service import async_register_admin_service
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.storage import Store
 
+from . import hot_reload
 from .card import CARD_URL, FRONTEND_URL_PATH, PANEL_CARD_FILENAME, async_serve_card
 from .const import DECORA_ROOM_SUBENTRY_TYPE, DOMAIN, LOGGER_NAME, MANUFACTURER, PANEL_SUBENTRY_TYPE
 from .coordinator import ENERGY_STORE_VERSION, LDATAUpdateCoordinator, energy_store_key
@@ -1324,6 +1325,10 @@ async def _async_reset_panel_energy(hass: HomeAssistant, target_device_id: str) 
         )
 
 
+# Outside hass.data[DOMAIN] so the key survives that dict being handed around.
+_SETUP_LISTENERS = f"{DOMAIN}_setup_listeners"
+
+
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up the LDATA integration (runs once per HA process, independent
     of any config entry).
@@ -1349,9 +1354,15 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         if "language" in event.data:
             await async_update_sidebar_panel(hass)
 
-    hass.bus.async_listen(EVENT_CORE_CONFIG_UPDATE, _on_core_config_update)
-    # An entry that is not loaded has no options listener of its own.
-    async_follow_entries(hass)
+    # reload_code (hot_reload.py) runs async_setup again: drop the previous
+    # run's listeners so they don't pile up, still running the old code.
+    for unsub in hass.data.pop(_SETUP_LISTENERS, ()):
+        unsub()
+    hass.data[_SETUP_LISTENERS] = [
+        hass.bus.async_listen(EVENT_CORE_CONFIG_UPDATE, _on_core_config_update),
+        # An entry that is not loaded has no options listener of its own.
+        async_follow_entries(hass),
+    ]
 
     if hass.state == CoreState.running:
         await _async_register_frontend(hass)
@@ -1397,6 +1408,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up LDATA from a config entry."""
 
     hass.data.setdefault(DOMAIN, {})
+    hot_reload.async_register(hass)
 
     if (title := _title_without_password(entry)) is not None:
         hass.config_entries.async_update_entry(entry, title=title)
@@ -1570,6 +1582,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if hass.state == CoreState.running:
         await _async_register_frontend(hass)
 
+    await hot_reload.async_setup_entry_done(hass)
     return True
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -1609,6 +1622,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # A reload leaves the sidebar item alone; a disabled entry, or an
         # option that was just turned off, drops out of it here.
         await async_update_sidebar_panel(hass)
+        hot_reload.unload_entry_done(hass, entry)
 
     return unload_ok
 

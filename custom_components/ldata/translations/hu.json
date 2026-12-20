@@ -158,6 +158,11 @@
                     "description": "A WHEM elosztótáblához tartozó bármelyik eszköz – az elosztótábla, egy megszakító vagy egy CT. Az így azonosított elosztótábla összes energiaérzékelője visszaáll."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

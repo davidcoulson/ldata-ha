@@ -60,3 +60,8 @@ reset_panel_energy:
       selector:
         device:
           integration: ldata
+
+reload_code:
+  name: Reload code
+  description: Load the integration's Python files from disk again, without restarting Home Assistant.
+  fields: {}

@@ -158,6 +158,11 @@
                     "description": "En hvilken som helst enhet som tilhører WHEM-sikringsskapet – sikringsskapet, en automatsikring eller en CT. Alle energisensorene for sikringsskapet som enheten tilhører, tilbakestilles."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

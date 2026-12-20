@@ -158,6 +158,11 @@
                     "description": "屬於該 WHEM 配電箱的任一裝置：配電箱、斷路器或 CT。所對應配電箱的所有電能感測器都會重置。"
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

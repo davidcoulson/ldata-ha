@@ -158,6 +158,11 @@
                     "description": "Ein beliebiges Gerät, das zum Sicherungskasten mit WHEM gehört – der Sicherungskasten, eine Sicherung oder ein CT. Alle Energiesensoren des so ermittelten Sicherungskastens werden zurückgesetzt."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {

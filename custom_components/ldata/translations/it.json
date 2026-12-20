@@ -158,6 +158,11 @@
                     "description": "Un qualsiasi dispositivo appartenente al quadro WHEM: il quadro, un interruttore o un CT. Verranno reimpostati tutti i sensori di energia del quadro così individuato."
                 }
             }
+        },
+        "reload_code": {
+            "name": "Reload code",
+            "description": "Load the integration's Python files from disk again, without restarting Home Assistant.",
+            "fields": {}
         }
     },
     "config_panel": {
