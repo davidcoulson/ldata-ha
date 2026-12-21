@@ -198,6 +198,8 @@ const PANEL_ROLES = [
   ["freqL1", "sensor", "_frequency_leg_1"],
   ["freqL2", "sensor", "_frequency_leg_2"],
   ["dailyConsumption", "sensor", "_daily_consumption"],
+  // As for a breaker's: an entity from an earlier version keeps its id.
+  ["dailyConsumption", "sensor", "_total_daily_energy"],
   ["dailyImport", "sensor", "_daily_import"],
   ["wifi", "sensor", "_wifi_signal"],
   ["firmware", "update", ""],
@@ -1933,6 +1935,20 @@ class LdataPanelCard extends LanguageMixin(HTMLElement) {
     return !!(user && user.is_admin && d.panel.roles.cloud && this._config.device_id && !this._noSettings);
   }
 
+  // The legs' currents that the load capacity bar compares. The breakers' sum
+  // leaves out whatever has no smart breaker, so with the grid shown as the
+  // panel load they are the grid clamp's own, or its one Amps reading where the
+  // integration doesn't give the legs. A clamp without an Amps sensor leaves
+  // the breakers'.
+  _legAmps(states, d, gridClamp) {
+    const val = (eid) => (eid && states[eid] ? numOrNull(states[eid].state) : null);
+    const eid = gridClamp && gridClamp.roles.amps;
+    if (!eid) return [val(d.panel.roles.ampsL1), val(d.panel.roles.ampsL2)];
+    const attrs = (states[eid] && states[eid].attributes) || {};
+    const legs = [numOrNull(attrs.amps_leg_1), numOrNull(attrs.amps_leg_2)].filter((v) => v !== null);
+    return legs.length ? legs : [val(eid)];
+  }
+
   _headDynamics(st, d) {
     const r = d.panel.roles;
     const val = (eid) => (eid && st[eid] ? numOrNull(st[eid].state) : null);
@@ -1958,7 +1974,7 @@ class LdataPanelCard extends LanguageMixin(HTMLElement) {
       // sub-panel of another load center (from the integration), or its own
       // load capacity, whichever is smaller.
       capacity: Math.min(...[numOrNull(fedFrom && fedFrom.rating), this._capacity(layout)].filter((v) => v > 0), Infinity),
-      busiest: [val(r.ampsL1), val(r.ampsL2)].filter((v) => v !== null).reduce((a, v) => Math.max(a === null ? v : a, v), null),
+      busiest: this._legAmps(st, d, gridClamp).filter((v) => v !== null).reduce((a, v) => Math.max(a === null ? v : a, v), null),
       overVoltage: !!(r.overVoltage && st[r.overVoltage] && st[r.overVoltage].state === "on"),
       underVoltage: !!(r.underVoltage && st[r.underVoltage] && st[r.underVoltage].state === "on"),
       cts: d.cts.map((c) => ({ name: c.name, watts: val(c.roles.watts), eid: c.roles.watts || c.roles.amps })),
@@ -2404,7 +2420,8 @@ class LdataPanelCard extends LanguageMixin(HTMLElement) {
       this._set(c, "use", key, () => {
         els.use.hidden = pct === null;
         if (pct === null) return;
-        els.useFill.style.width = `${Math.max(2, Math.min(100, pct))}%`;
+        // A sliver for a small load, none for no load.
+        els.useFill.style.width = pct > 0 ? `${Math.max(2, Math.min(100, pct))}%` : "0%";
         els.use.dataset.load = pct >= 80 ? "high" : pct >= 50 ? "warn" : "ok";
         els.useCap.textContent = t("card.meter.of_rating", { pct: Math.round(pct), amps: this._nf(0).format(h.capacity) });
         els.use.title = t("card.meter.busier_leg", { amps: nf1.format(h.busiest) });

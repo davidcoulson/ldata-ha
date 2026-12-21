@@ -3161,6 +3161,25 @@ class LDATACTOutputSensor(PanelOnlineMixin, LDATACTEntity, SensorEntity):
             return round(self._state, 2)
         return self._state
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Add each leg's current to a two-leg clamp's Amps sensor.
+
+        The sensor's value is the mean of the two, and the panel card's load
+        capacity bar needs the busier one. They are read from the coordinator,
+        which replaces a clamp's record on an update instead of changing it.
+        """
+        attributes = super().extra_state_attributes
+        if self.entity_description.key != "current":
+            return attributes
+        data = self.coordinator.data or {}
+        clamp = (data.get("cts") or {}).get(self.ct_data["id"]) or {}
+        if clamp.get("dual_leg"):
+            for leg in (1, 2):
+                if (amps := clamp.get(f"current{leg}")) is not None:
+                    attributes[f"amps_leg_{leg}"] = round(amps, 2)
+        return attributes
+
 
 class LDATAEnergyUsageSensor(LDATACTEntity, SensorEntity, RestoreEntity):
     """Sensor that reads an output based on the passed in description from an LDATA CT device."""

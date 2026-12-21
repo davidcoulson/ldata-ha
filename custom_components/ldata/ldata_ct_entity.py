@@ -1,5 +1,7 @@
 """Defines a base LDATA CT entity."""
 
+from typing import Any
+
 from homeassistant.helpers import device_registry as dr
 
 from .const import DOMAIN, MANUFACTURER
@@ -43,7 +45,7 @@ class LDATACTEntity(LDATABaseEntity):
         return info
 
     @property
-    def extra_state_attributes(self) -> dict[str, str]:
+    def extra_state_attributes(self) -> dict[str, Any]:
         """Returns the extra attributes for the breaker."""
         attributes = {
             "channel": self.entity_data["channel"],
