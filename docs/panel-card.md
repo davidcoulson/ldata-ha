@@ -98,7 +98,9 @@ If you have a Grid CT clamp, you can make **Panel load** the clamp's reading, wh
 
 *Example data: **Panel load** set to grid power, with solar on a smart breaker typed **Solar**.*
 
-The load center's **Watts** and **Amps** sensors, per leg too, are its load whatever **Panel load shows** says: a solar breaker is counted only while it draws power. So the breakers' total (the default), the leg amps and the share of the load capacity leave production out. A breaker has to be typed **Solar** for this.
+The load center's **Watts** and **Amps** sensors, per leg too, are its load whatever **Panel load shows** says: a solar breaker is counted only while it draws power. So the breakers' total (the default) and the leg amps leave production out, and so does the share of the load capacity. A breaker has to be typed **Solar** for this.
+
+With **Grid power** and a grid clamp found, the share of the load capacity is the clamp's busier leg instead, so it includes what breakers without monitoring draw. It is the current that crosses the clamp, in either direction.
 
 You can change it in three places:
 

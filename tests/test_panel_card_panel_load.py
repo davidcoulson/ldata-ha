@@ -114,6 +114,7 @@ METHODS = (
         _method(n).rstrip()
         for n in (
             "_headDynamics",
+            "_legAmps",
             "_headHtml",
             "_patchHead",
             "_watts",
@@ -146,7 +147,7 @@ const head = {{
 const base = {{
   _fmtCache: new Map(), _numGrouping: true, _numLocale: "en-US",
   _t: (k) => k, _capacity: () => 0, _config: {{}},
-  _nf: head._nf, _watts: head._watts, _set: head._set,
+  _nf: head._nf, _watts: head._watts, _set: head._set, _legAmps: head._legAmps,
   _gridClamp: head._gridClamp, _gridCandidate: head._gridCandidate, _canSettings: head._canSettings,
   _solarBreakers: head._solarBreakers, _solarFeed: head._solarFeed,
 }};
@@ -1090,3 +1091,69 @@ def test_the_panel_type_decides_whether_a_sub_panel_clamp_counts(kind: str, foun
         f'"binary_sensor.p_cloud": {{ attributes: {{ panel_type: "{kind}" }} }} }}'
     )
     assert _candidate(cts, states) == found
+
+
+# ── The load capacity bar ──────────────────────────────────────────────
+
+
+def _busiest(mode: str, clamp: dict | None, *, amps_entity: bool = True) -> float | None:
+    """The current the capacity bar uses, with breaker legs of 3 A and 4 A."""
+    states = {
+        "binary_sensor.p_cloud": {"state": "on", "attributes": {"panel_load": mode}},
+        "sensor.p_amps_leg_1": {"state": "3", "attributes": {}},
+        "sensor.p_amps_leg_2": {"state": "4", "attributes": {}},
+        "sensor.grid_watts": {"state": "6930", "attributes": {}},
+    }
+    if clamp is not None:
+        states["sensor.grid_amps"] = clamp
+    roles = {"watts": "sensor.grid_watts", **({"amps": "sensor.grid_amps"} if amps_entity else {})}
+    script = _harness(
+        f"""
+const d = {{
+  panel: {{ roles: {{ ampsL1: "sensor.p_amps_leg_1", ampsL2: "sensor.p_amps_leg_2", cloud: "binary_sensor.p_cloud" }} }},
+  cts: [{{ deviceId: "g", name: "GRID", roles: {json.dumps(roles)} }}],
+  breakers: [],
+}};
+const h = head._headDynamics.call({{ ...base, _config: {{}} }}, {json.dumps(states)}, d);
+console.log(JSON.stringify(h.busiest));
+"""
+    )
+    return _node(script)[0]
+
+
+TWO_LEGS = {"state": "27.49", "attributes": {"amps_leg_1": 31.83, "amps_leg_2": 23.16}}
+
+
+def test_in_grid_mode_the_bar_follows_the_clamps_busier_leg() -> None:
+    assert _busiest("grid", TWO_LEGS) == 31.83
+
+
+def test_a_clamp_without_legs_gives_its_one_amps_reading() -> None:
+    assert _busiest("grid", {"state": "27.49", "attributes": {}}) == 27.49
+
+
+def test_a_clamp_that_is_unavailable_hides_the_bar_rather_than_showing_the_breakers() -> None:
+    assert _busiest("grid", {"state": "unavailable", "attributes": {}}) is None
+
+
+def test_a_clamp_without_an_amps_sensor_leaves_the_breakers_legs() -> None:
+    assert _busiest("grid", None, amps_entity=False) == 4
+
+
+def test_without_grid_mode_the_bar_stays_on_the_breakers_legs() -> None:
+    assert _busiest("monitored", TWO_LEGS) == 4
+
+
+@pytest.mark.parametrize(("busiest", "width"), [(0, "0%"), (1, "2%"), (50, "25%"), (300, "100%")])
+def test_no_load_draws_no_sliver(busiest: float, width: str) -> None:
+    script = _harness(
+        f"""
+const els = {{ use: {{ hidden: true, dataset: {{}} }}, useFill: {{ style: {{}} }}, useCap: {{}} }};
+const self = {{ ...base, _headEls: els, _headCache: {{}} }};
+const h = {{ voltsL1: null, voltsL2: null, ampsL1: null, ampsL2: null, freq: null, today: null, todayImport: null, cts: [],
+  capacity: 200, busiest: {busiest}, cloud: null, rssi: null, fwAvailable: false, overVoltage: false, underVoltage: false }};
+try {{ head._patchHead.call(self, h); }} catch (e) {{ /* the lights below the numbers are not under test */ }}
+console.log(JSON.stringify(els.useFill.style.width));
+"""
+    )
+    assert _node(script)[0] == width

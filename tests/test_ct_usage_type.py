@@ -3,7 +3,7 @@
 from unittest.mock import MagicMock
 
 from custom_components.ldata.ldata_service import LDATAService
-from custom_components.ldata.sensor import LDATACTDailyUsageSensor, LDATACTOutputSensor, POWER, SENSOR_TYPES
+from custom_components.ldata.sensor import CURRENT, LDATACTDailyUsageSensor, LDATACTOutputSensor, POWER, SENSOR_TYPES
 
 
 def _coordinator() -> MagicMock:
@@ -55,3 +55,23 @@ def test_a_clamp_without_a_usage_type_publishes_none_of_it() -> None:
     power = LDATACTOutputSensor(_coordinator(), _ct(), SENSOR_TYPES[POWER])
     assert "usage_type" not in power.extra_state_attributes
     assert power.extra_state_attributes["channel"] == 1
+
+
+def _attributes(description: int, record: dict) -> dict:
+    """A sensor's attributes once the clamp's record has been replaced, as an update does."""
+    coordinator = _coordinator()
+    sensor = LDATACTOutputSensor(coordinator, _ct(current=0.0, dual_leg=True, current1=0.0, current2=0.0), SENSOR_TYPES[description])
+    coordinator.data = {"cts": {"ct-1": record}}
+    return sensor.extra_state_attributes
+
+
+def test_a_two_leg_clamps_amps_sensor_publishes_each_leg_as_it_is_now() -> None:
+    record = _ct(current=27.492, dual_leg=True, current1=31.827, current2=23.157)
+    attributes = _attributes(CURRENT, record)
+    assert (attributes["amps_leg_1"], attributes["amps_leg_2"]) == (31.83, 23.16)
+    assert "amps_leg_1" not in _attributes(POWER, record)
+
+
+def test_a_one_leg_clamp_publishes_no_legs() -> None:
+    attributes = _attributes(CURRENT, _ct(current=12.0, dual_leg=False, current1=12.0, current2=0.0))
+    assert "amps_leg_1" not in attributes and "amps_leg_2" not in attributes

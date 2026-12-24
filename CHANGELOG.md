@@ -2,6 +2,13 @@
 
 All notable changes to the Leviton LDATA integration are documented here.
 
+## Unreleased
+
+### Fixed
+- **With Grid power as the panel load, the share of the load capacity follows the grid clamp.** It was worked out from the smart breakers alone, so a load center with none read 0% however much it drew. It is now the clamp's busier leg, and a two-leg CT clamp's **Amps** sensor has `amps_leg_1` and `amps_leg_2` attributes for it. Restart Home Assistant after updating to get them; until then the bar uses the mean of the two legs. (#133)
+- **No load draws no bar.** The share of the load capacity showed a green sliver at 0%. (#133)
+- **The panel card shows Today's energy for a load center whose Daily Consumption sensor kept an older entity id** (`..._total_daily_energy`), as it already did for breakers. (#133)
+
 ## 2.2.0 - 2026-12-14
 
 ### Added
